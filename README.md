@@ -1,6 +1,6 @@
 # Rogue Car
 
-![Rogue Car](loading.png)
+![Rogue Car](load-desert.png)
 
 A 3D pixel-art car roguelike for your phone. Drive, shoot and smash your way through the horde.
 
