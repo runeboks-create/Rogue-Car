@@ -26,16 +26,16 @@ WORLDS.find(w => w.id === 'desert').boss = 'worm';
 const ENDLESS = ['baron', 'worm', 'bramble', 'blizzard', 'slag', 'violet', 'breaker'];
 const WORM = { hp: 520, spd: 0, dmg: 16, r: 2.5, xp: 1, cash: 0, dig: {}, worm: true, w: 1 }, WSEG = 25;
 { const P = Run.prototype, was = {}; for (const k of ['enter', 'step', 'events', 'callBoss', 'bossAI', 'burrow', 'trail', 'part', 'kill', 'blast', 'breakIt', 'fell', 'moveShots', 'moveFoes', 'free', 'collide', 'ground', 'keep', 'back']) was[k] = P[k];
-Object.defineProperty(P, 'tough', { configurable: true, get() { return this.idx + this.loop * WORLDS.length + (this.b?.endless ? Math.floor((this.done || 0) / 75) : this.goal?.kill ? Math.floor(Math.max(0, this.prog - 1) * .6) : 0); } });
+Object.defineProperty(P, 'tough', { configurable: true, get() { if (this.duo && !this.duo.team) return Math.floor((this.done || 0) / 100); return this.idx + this.loop * WORLDS.length + (this.b?.endless ? Math.floor((this.done || 0) / 75) : this.goal?.kill ? Math.floor(Math.max(0, this.prog - 1) * .6) : 0); } });
 Object.assign(P, {
-  enter() { this.eaten = null; this.leap = null; this.zip = 0; this.lift = { y: 0, p: 0, r: 0 }; if (this.p) this.p.wh = null; this.er = null; this.sky = 0; this.fallers = []; this.erN = 0; this.erT = 32; this.wormT = 11; this.bossT = 50; this.saveT = 30; this.gone_ = []; was.enter.call(this); if (this.b.endless) { this.goal = { time: 1e9, endless: true }; this.done = 0; } },
-  back(k) { was.back.call(this, k); this.bossT = 20; },
+  enter() { this.eaten = null; this.leap = null; this.zip = 0; this.lift = { y: 0, p: 0, r: 0 }; if (this.p) this.p.wh = null; this.er = null; this.sky = 0; this.fallers = []; this.erN = 0; this.erT = 32; this.wormT = 11; this.wormGone = false; this.bossT = 50; this.saveT = 30; this.gone_ = []; was.enter.call(this); if (this.b.endless) { this.goal = { time: 1e9, endless: true }; this.done = 0; } },
+  back(k) { was.back.call(this, k); this.bossT = 20; this.wormGone = !!k.worm; },
   step(dt, inp) { const t = this.time, cash = this.scrap; was.step.call(this, dt, inp); const d = this.time - t; if (this.b.endless && this.scrap > cash) this.scrap = cash + (this.scrap - cash) * .4; if (d > 0 && !this.over && !(this.p.drop > 0)) this.wilds(d); },
   // endless: the horde, a golden machine now and then, and a new boss some time after the last one fell
   events(dt) {
     if (!this.b.endless) return was.events.call(this, dt); this.wave = Math.min(4, this.done / 40); if ((this.saveT -= dt) < 0) { this.saveT = 30; if (Math.floor(this.done / 30) % 3 === 0) this.dropPart(this.p.x + spread(14), this.p.z + spread(14)); this.say('save'); }
     if ((this.evT -= dt) < 0) { this.evT = Math.max(17, 32 - this.tough * 1.5); if (this.evN++ % 2) this.elite(); else this.ambush(); }
-    if (this.boss && !this.boss.dead) return; if ((this.bossT -= dt) < 0) { this.bossT = Math.max(24, 44 - this.tough * 2); if (!this.bagB?.length) this.bagB = [...ENDLESS].sort(() => Math.random() - .5); let k = this.bagB.pop(); if (k === 'worm' && this.es.some(e => e.d.worm && !e.dead)) k = this.bagB.pop() || 'baron'; this.callBoss(k); this.say('banner', 'Boss', FOES[k].name, true); snd.alarm(); }
+    if (this.boss && !this.boss.dead) return; if ((this.bossT -= dt) < 0) { this.bossT = Math.max(24, 44 - this.tough * 2); if (!this.bagB?.length) this.bagB = [...ENDLESS].sort(() => Math.random() - .5); const no = k => k === 'worm' && (this.wormGone || this.es.some(e => e.d.worm && !e.dead)); let k = this.bagB.pop(); if (no(k)) k = this.bagB.pop() || pickOf(ENDLESS.filter(k => !no(k))); this.callBoss(k); this.say('banner', 'Boss', FOES[k].name, true); snd.alarm(); }
   },
   callBoss(who) {
     if (who === 'worm') { const b = this.worm(true); this.boss = b; this.p.inv = Math.max(this.p.inv, 2); } else was.callBoss.call(this, who);
@@ -98,14 +98,14 @@ Object.assign(P, {
   kill(e, o = {}) {
     if (e.dead) return; was.kill.call(this, e, o); if (e.quiet) return; if (this.world.biome === 'snow' && !e.d.fly) this.ice(e.x, e.z, 1, .035);
     if (!e.d.worm) { if (e.boss && this.b.endless) this.gems.push({ ...this.free({ x: e.x, z: e.z }, 1), heal: true, v: 0 }); return; }
-    const L = e.seg.filter(q => q.y > -2), at = L.length ? L : [e], need = this.p.need, n = 22; this.worms = (this.worms || 0) + 1; this.wormT = 24; this.stop = .12; this.slow = e.big ? 1.5 : .7; this.fx.shake = 1; snd.roar(); at.forEach((q, i) => this.later.push({ t: i * .05, f: () => { this.fx.boom(q.x, Math.max(1, q.y), q.z, 1.9); this.rubble.chips(q.x, Math.max(1, q.y), q.z, spread(2), spread(2), 2, FOES.worm.paint[i % 3]); } }));
+    const L = e.seg.filter(q => q.y > -2), at = L.length ? L : [e], need = this.p.need, n = 22; this.worms = (this.worms || 0) + 1; this.wormGone = true; this.stop = .12; this.slow = e.big ? 1.5 : .7; this.fx.shake = 1; snd.roar(); at.forEach((q, i) => this.later.push({ t: i * .05, f: () => { this.fx.boom(q.x, Math.max(1, q.y), q.z, 1.9); this.rubble.chips(q.x, Math.max(1, q.y), q.z, spread(2), spread(2), 2, FOES.worm.paint[i % 3]); } }));
     for (let i = 0; i < n; i++) { const q = this.free({ x: pickOf(at).x + spread(9), z: pickOf(at).z + spread(9) }, 1); this.gems.push({ ...q, v: Math.max(4, Math.round(need * (e.big ? 1.6 : 1.1) / n)) }); } const q = this.free({ x: e.x, z: e.z }, 1.5); this.gems.push({ ...q, heal: true, v: 0 }); for (let i = 0; i < (e.big ? 4 : 1); i++) this.dropPart(q.x + spread(8), q.z + spread(8), null, true); this.scrap += e.big ? 170 : 45; if (e.big) this.bosses++; this.say('note', e.big ? 'The worm is dead' : 'Sandworm destroyed');
   },
   // ---- everything that happens by itself
   wilds(dt) {
     const p = this.p, fx = this.fx, w = this.world, playing = this.cur && !this.cur.boss, calm = this.on.hold?.();
     // the worm that lives in this desert
-    if (w.biome === 'desert' && playing && !calm && !this.es.some(e => e.d.worm && !e.dead) && (this.wormT -= dt) < 0) { this.wormT = 20; this.worm(); this.say('banner', 'Something moves under the sand', 'Giant sandworm', true); }
+    if (w.biome === 'desert' && !this.wormGone && playing && !calm && !this.es.some(e => e.d.worm && !e.dead) && (this.wormT -= dt) < 0) { this.wormT = 20; this.worm(); this.say('banner', 'Something moves under the sand', 'Giant sandworm', true); }
     if (w.biome === 'lava' && !calm) this.mountain(dt, playing);
     for (const q of this.fallers) { q.t -= dt; if (Math.random() < dt * 30) fx.p(q.x - q.t * 14, 1 + q.t * 34, q.z - q.t * 6, 0, 3, 0, 1.2, .5, Math.random() < .6 ? 'fire' : 'smoke'); if (q.t <= 0) this.blast(q.x, q.z, q.r + 1, 26 + this.tough * 10, 16); } this.fallers = this.fallers.filter(q => q.t > 0);
     for (const q of this.w.map?.pools || []) if (q.k === 'icelake') { if (q.broken) { if ((q.broken -= dt) <= 0) { q.broken = 0; q.crack = 0; } else if (Math.random() < dt * 8 && D2(q, p) < 2500) fx.p(q.x + spread(q.r), .3, q.z + spread(q.r), 0, 2, 0, .5, .6, '#a8dcec'); } }
