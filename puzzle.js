@@ -32,13 +32,14 @@ const cutMat = m => {
 };
 const cutDepth = cutMat(patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })));
 // one piece as a real thing: a thick slab in the shape of the piece, with the picture on both sides and cardboard around the edge
-const puzzleSolid = (s, need, n) => {
+// len: every piece at the size it has in a whole puzzle that long, and where it belongs in it
+const puzzleSolid = (s, need, n, len) => {
   const { w, h, px } = s, m = s.m ||= puzzleMap(w, h, need), P = [], N = [], C = [], col = new THREE.Color(), on = (i, j) => i >= 0 && j >= 0 && i < w && j < h && m[j * w + i] === n; let x0 = w, x1 = 0, y0 = h, y1 = 0;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (on(i, j)) { x0 = Math.min(x0, i); x1 = Math.max(x1, i + 1); y0 = Math.min(y0, j); y1 = Math.max(y1, j + 1); }
-  const k = 4.3 / Math.max(x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, T = .3, quad = (a, b, c, d, nx, ny, nz, r) => { for (const v of [a, b, c, a, c, d]) { P.push((v[0] - cx) * k, (cy - v[1]) * k, v[2]); N.push(nx, ny, nz); C.push(r.r, r.g, r.b); } };
+  const k = len ? len / w : 4.3 / Math.max(x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, T = .3, quad = (a, b, c, d, nx, ny, nz, r) => { for (const v of [a, b, c, a, c, d]) { P.push((v[0] - cx) * k, (cy - v[1]) * k, v[2]); N.push(nx, ny, nz); C.push(r.r, r.g, r.b); } };
   for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { if (!on(i, j)) continue; const q = (j * w + i) * 4, rim = !on(i - 1, j) || !on(i + 1, j) || !on(i, j - 1) || !on(i, j + 1);
     if (rim) col.set('#fff2cf'); else if (px[q + 3]) col.setRGB(px[q] / 255, px[q + 1] / 255, px[q + 2] / 255, THREE.SRGBColorSpace); else col.set('#6f8fd0'); const a = [i, j], b = [i, j + 1], c = [i + 1, j + 1], d = [i + 1, j], z = (v, t) => [v[0], v[1], t];
     quad(z(a, T), z(b, T), z(c, T), z(d, T), 0, 0, 1, col); quad(z(d, -T), z(c, -T), z(b, -T), z(a, -T), 0, 0, -1, col); col.set('#c48a4a');
     if (!on(i - 1, j)) quad(z(a, -T), z(b, -T), z(b, T), z(a, T), -1, 0, 0, col); if (!on(i + 1, j)) quad(z(d, T), z(c, T), z(c, -T), z(d, -T), 1, 0, 0, col); if (!on(i, j - 1)) quad(z(d, -T), z(a, -T), z(a, T), z(d, T), 0, 1, 0, col); if (!on(i, j + 1)) quad(z(b, -T), z(c, -T), z(c, T), z(b, T), 0, -1, 0, col); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.userData.at = [(cx - w / 2) * k, (h / 2 - cy) * k]; return g;
 };
