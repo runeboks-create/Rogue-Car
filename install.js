@@ -13,6 +13,6 @@
   };
   // the Share button the way the phone draws it: a box with an arrow up
   const share = '<svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="#7db8ff" stroke-width="2" aria-hidden="true"><path d="M6 9H2v13h16V9h-4M10 15V2M5.500 6.500 10 2l4.500 4.500"/></svg>';
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (window.shift?.mode === 'menu') show(); }); addEventListener('appinstalled', () => document.getElementById('inst')?.remove());
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; const wait = () => document.getElementById('tour') ? setTimeout(wait, 500) : window.shift?.mode === 'menu' && show(); wait(); }); addEventListener('appinstalled', () => document.getElementById('inst')?.remove());
   if (ios) show();
 })();

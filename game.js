@@ -368,7 +368,7 @@ function start(data) {
   let slowT = 0, step = 0; const ease_ = dt => { if (mode !== 'play' || step > 2) return; slowT = Math.max(0, slowT + (dt > .026 ? dt : -dt)); if (slowT > 2.5) { slowT = 0; step++; if (step === 1) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } else { detail = step === 2 ? 340 : 290; run.most = step === 2 ? 120 : 80; size(); } } };
   const loop = t => { ease_((t - last) / 1000 || 0); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (!window.shift.test) tick(dt); requestAnimationFrame(loop); };
   window.shift = { thumb, run, tick, menu, begin, hero, world, fx, cam, keys, inp, finish, built, party, tour, get sv() { return sv; }, get mode() { return mode; }, set mode(v) { mode = v; }, set at(v) { sv.at = v; } };
-  window.claude?.hot?.snapshot?.(() => ({ sv })); menu('battle'); requestAnimationFrame(loop); window.loading?.end(); if (!sv.tour && !sv.st.runs && !window.noTour) tour.start();
+  window.claude?.hot?.snapshot?.(() => ({ sv })); menu('battle'); requestAnimationFrame(loop); window.loading?.end(); const greet = () => { if (sv.tour || sv.st.runs || window.noTour || tour.on) return; if (mode !== 'menu' || $('splash') || $('inst')) return setTimeout(greet, 300); tour.start(); }; setTimeout(greet, 400);
 }
 if (!window.THREE) $('splash').remove(), $('load').textContent = 'The 3D library could not load. Check your connection and reload.';
 else try { const h = window.claude?.hot; h?.ready ? h.ready(start) : start(h?.data ?? {}); } catch (e) { $('splash')?.remove(); $('ui').innerHTML = '<p id="load">This browser could not start 3D graphics.</p>'; throw e; }
