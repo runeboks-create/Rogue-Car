@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rogue Car</title>
 <meta name="description" content="Drive, shoot and smash your way through the horde in a 3D pixel-art car roguelike.">
-<meta name="theme-color" content="#20202f">
+<meta name="theme-color" content="#1a1817">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rogue Car">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
@@ -44,7 +44,7 @@ const FIRST = {maple: 'UklGRqgkAABXRUJQVlA4IJwkAACwngCdASrIAJABPulkqlCpJSOjqldrO
 // the game starts to load when the picture is on the screen, so nothing can hold the picture back
 (() => {
   const LIST = ['three.min.js', 'kit.js', 'robot.js', 'rides.js', 'trucks.js', 'car.js', 'maps.js', 'home.js', 'biomes.js', 'world.js', 'units.js', 'fx.js', 'bits.js', 'arena.js', 'run.js', 'foes.js', 'loot.js', 'jumps.js', 'wild.js', 'bosses.js', 'beasts.js', 'goo.js', 'puzzle.js', 'merge.js', 'chest.js', 'art.js', 'net.js', 'duo.js', 'zones.js', 'luck.js', 'party.js', 'board.js', 'tour.js', 'game.js'];
-  let on = false; const run = () => { if (on) return; on = true; for (const u of LIST) { const s = document.createElement('script'); s.src = u; s.async = false; s.onload = () => { if (u === 'art.js') document.getElementById('cashi').src = icon('bolts', '#c9ccd6', '#4a4c68'); loading.step(); }; document.body.append(s); } };
+  let on = false; const run = () => { if (on) return; on = true; for (const u of LIST) { const s = document.createElement('script'); s.src = u; s.async = false; s.onload = () => { if (u === 'art.js') document.getElementById('cashi').src = icon('bolts', '#bebbb7', '#3c3a37'); loading.step(); }; document.body.append(s); } };
   const im = document.querySelector('#splash img'); im.decode().catch(() => {}).then(() => requestAnimationFrame(() => setTimeout(run, 30))); setTimeout(run, 700);
 })();
 </script>

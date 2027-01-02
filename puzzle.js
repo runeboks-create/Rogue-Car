@@ -16,7 +16,7 @@ const puzzleArt = (s, need, n, only = -1) => {
   const { w, h, px } = s, m = s.m ||= puzzleMap(w, h, need), k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d'), im = x.createImageData(w, h), D = im.data, at = (i, j) => i < 0 || j < 0 || i >= w || j >= h ? -1 : m[j * w + i];
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const q = (j * w + i) * 4, a = m[j * w + i], on = only < 0 ? a < n : a === only, cut = at(i + 1, j) !== a || at(i, j + 1) !== a, lit = at(i - 1, j) !== a || at(i, j - 1) !== a; if (only >= 0 && !on) continue; let c;
-    if (!on) c = cut ? [70, 72, 104] : lit ? [17, 16, 26] : (i + j) % 4 ? [30, 30, 45] : [35, 35, 52];
+    if (!on) c = cut ? [96, 92, 87] : lit ? [14, 13, 12] : (i + j) % 4 ? [32, 31, 30] : [39, 37, 35];
     else { const t = j / h; c = px[q + 3] > 0 ? [px[q], px[q + 1], px[q + 2]] : t > .87 ? [58, 54, 74] : t > .84 ? [44, 41, 58] : t > .5 ? [104, 120, 164] : [90, 104, 150]; if (cut) c = c.map(v => v * .42); else if (lit) c = c.map(v => Math.min(255, v * 1.15 + 26)); }
     D.set([c[0], c[1], c[2], 255], q);
   }
