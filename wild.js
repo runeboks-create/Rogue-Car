@@ -19,12 +19,11 @@ World.prototype.under = function (x, z) { const k = under.call(this, x, z); if (
 // ---- the bosses. The worm belongs to the desert, the others wait for you in endless mode
 Object.assign(FOES, {
   worm: { name: 'Worm Mother', worm: true, ride: 'buggy', hp: 3600, paint: ['#94442e', '#dcc698', '#4c3634'] },
-  roller: { name: 'Iron Mayor', ride: 'dozer', paint: ['#6a5a50', '#4a464c', '#8a4a34'], hp: 4000, moves: ['charge', 'mines', 'call', 'ring', 'leap'] },
   bramble: { name: 'Bramble King', ride: 'jeep', paint: ['#4f8238', '#34552e', '#c4582e'], hp: 4000, moves: ['spiral', 'leap', 'call', 'fan', 'charge'] },
   slag: { name: 'Slag Heap', ride: 'hauler', paint: ['#3a3438', '#26222a', '#a8402a'], hp: 4000, moves: ['rain', 'mines', 'ring', 'charge', 'beam'] }
 });
 WORLDS.find(w => w.id === 'desert').boss = 'worm';
-const ENDLESS = ['roller', 'worm', 'bramble', 'blizzard', 'slag', 'violet', 'breaker'];
+const ENDLESS = ['baron', 'worm', 'bramble', 'blizzard', 'slag', 'violet', 'breaker'];
 const WORM = { hp: 520, spd: 0, dmg: 16, r: 2.5, xp: 1, cash: 0, dig: {}, worm: true, w: 1 }, WSEG = 25;
 { const P = Run.prototype, was = {}; for (const k of ['enter', 'step', 'events', 'callBoss', 'bossAI', 'burrow', 'trail', 'part', 'kill', 'blast', 'breakIt', 'fell', 'moveShots', 'moveFoes', 'free', 'collide', 'ground', 'keep', 'back']) was[k] = P[k];
 Object.defineProperty(P, 'tough', { configurable: true, get() { return this.idx + this.loop * WORLDS.length + (this.b?.endless ? Math.floor((this.done || 0) / 75) : this.goal?.kill ? Math.floor(Math.max(0, this.prog - 1) * .6) : 0); } });
@@ -36,14 +35,12 @@ Object.assign(P, {
   events(dt) {
     if (!this.b.endless) return was.events.call(this, dt); this.wave = Math.min(4, this.done / 40); if ((this.saveT -= dt) < 0) { this.saveT = 30; if (Math.floor(this.done / 30) % 3 === 0) this.dropPart(this.p.x + spread(14), this.p.z + spread(14)); this.say('save'); }
     if ((this.evT -= dt) < 0) { this.evT = Math.max(17, 32 - this.tough * 1.5); if (this.evN++ % 2) this.elite(); else this.ambush(); }
-    if (this.boss && !this.boss.dead) return; if ((this.bossT -= dt) < 0) { this.bossT = Math.max(24, 44 - this.tough * 2); if (!this.bagB?.length) this.bagB = [...ENDLESS].sort(() => Math.random() - .5); let k = this.bagB.pop(); if (k === 'worm' && this.es.some(e => e.d.worm && !e.dead)) k = this.bagB.pop() || 'roller'; this.callBoss(k); this.say('banner', 'Boss', FOES[k].name, true); snd.alarm(); }
+    if (this.boss && !this.boss.dead) return; if ((this.bossT -= dt) < 0) { this.bossT = Math.max(24, 44 - this.tough * 2); if (!this.bagB?.length) this.bagB = [...ENDLESS].sort(() => Math.random() - .5); let k = this.bagB.pop(); if (k === 'worm' && this.es.some(e => e.d.worm && !e.dead)) k = this.bagB.pop() || 'baron'; this.callBoss(k); this.say('banner', 'Boss', FOES[k].name, true); snd.alarm(); }
   },
   callBoss(who) {
     if (who === 'worm') { const b = this.worm(true); this.boss = b; this.p.inv = Math.max(this.p.inv, 2); } else was.callBoss.call(this, who);
     if (this.b.endless) { const T = this.tough, b = this.boss; b.hp = b.max = 3800 * (who === 'worm' ? .75 : 1) * (1 + T * 1.1 + T * T * .35) * this.wild(1.9) * this.match ** .5; } this.say('foe', who);
   },
-  // in endless mode a boss never lets you go: when you drive away it jumps after you, and it rests less
-  bossAI(e, dt, d, a) { if (this.b.endless && !this.over) { if (e.act === 'rest') e.at -= dt * .7; if (e.act === 'walk' && d > 30) Object.assign(e, { act: 'leap', n2: 0, at: 1, x0: e.x, z0: e.z }); } was.bossAI.call(this, e, dt, d, a); },
   // ---- the giant worm. It swims under the sand, bursts out where you are going, flies over you and dives in again, or crawls after you
   worm(big) {
     const s = this.spot(34), e = this.add('swarm', ...s), k = e.hp / e.d.hp; this.es.pop(); const F = FOES.worm, hp = big ? F.hp * (1 + this.idx * .45 + this.loop * 4) * this.wild(1.9) * Math.max(1, (this.power / 100 / (3 + this.idx * 2)) ** .55) : WORM.hp * k;
@@ -151,7 +148,7 @@ Object.assign(P, {
       for (const o of l) { const s = Math.sin(o.r), c = Math.cos(o.r), dx = p.x - o.x, dz = p.z - o.z; if (y > .2 && Math.abs(dx * s + dz * c) < RAMP.L && Math.abs(dx * c - dz * s) < RAMP.W) { p.vx -= s * 5 * dt; p.vz -= c * 5 * dt; if (Math.random() < dt * 34) { const q = Math.random() < .5 ? 1.6 : -1.6; this.fx.p(p.x - S * 2.6 * g + C * q, W[2].y + .3, p.z - C * 2.6 * g - S * q, spread(3), 3 + Math.random() * 3, spread(3), .36, .5, pickOf(JUMPS[this.world.id].kick)); } } }
       if (this.leap) { const J = this.leap; this.leap = null; if (J.t > .22) this.landed(hit, J.t); } return; }
     // in the air: no grip, only momentum. The two ends slowly settle to the same fall
-    for (const w of W) w.v = mean + (w.v - mean) * Math.exp(-dt * 4.5) - 21 * dt * (1 - Math.exp(-dt * 4.5)); const J = this.leap ||= { t: 0, y }; if (!J.t) { this.say('hop'); snd.dash(); if (y > 1.2) { this.zip = 1.5; p.vx *= 1.14; p.vz *= 1.14; this.fx.burst(p.x - S * 2.8 * g, y + .8, p.z - C * 2.8 * g, 12, 9, .5, 'fire', .5); } } J.t += dt; J.y = y; if (y > 1.6) p.inv = Math.max(p.inv, .12);
+    for (const w of W) w.v = mean + (w.v - mean) * Math.exp(-dt * 4.5) - 21 * dt * (1 - Math.exp(-dt * 4.5)); const J = this.leap ||= { t: 0, y }; if (!J.t) { this.say('hop'); snd.dash(); if (y > 1.2) { this.zip = 2.6; p.vx *= 1.4; p.vz *= 1.4; this.fx.burst(p.x - S * 2.8 * g, y + .8, p.z - C * 2.8 * g, 12, 9, .5, 'fire', .5); } } J.t += dt; J.y = y; if (y > 1.6) p.inv = Math.max(p.inv, .12);
   },
   landed(v, t) {
     const p = this.p, fx = this.fx, k = Math.min(1.6, v / 12), r = (5 + k * 5) * this.size, S = Math.sin(p.yaw), C = Math.cos(p.yaw), K = JUMPS[this.world.id].kick; if (t > .4) this.jumps = (this.jumps || 0) + 1; fx.shake = Math.min(1, fx.shake + .5 * k); this.say('land'); this.say('hop'); snd.boom(.8 + k); fx.ring(p.x, p.z, r, .4, '#e8dcc4'); if (k > .8) fx.mark(p.x, p.z, 2.4);

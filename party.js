@@ -1,6 +1,6 @@
 // Playing with a friend: the room with its code, the coin that picks the bad guy, what you see during the round, and how it ended.
 function Party(G) {
-  const { $, run, world, fx, still, px, pic, thumb, safe, clock, num, ui, click, each, menu, banner, note, buzz } = G, V = 1;
+  const { $, run, world, fx, still, px, pic, thumb, safe, clock, num, ui, click, each, menu, banner, note, buzz } = G, V = 2;
   // st: home, wait, join, room, coin, play, end, off. off shows say
   let link = null, duo = null, st = 'home', say = '', code = '', typed = '', mate = null, pickM = 'team', pickW = 0, roleCar = true, coin = null, last = null, car = null, set2 = null, solo = null, sel = 'swarm', hold = null, kinds = [], uiKey = '', tints = 0, again = { me: false, mate: false }, pausing = false, sayT = 0, saySt = '', told = '';
   const show = () => { if (G.mode === 'menu') menu(); }, SAY = { code: 'There is no open room with that code. Your friend must keep the room open while you join.', net: 'Could not reach the meeting point. Check your internet. This only works in the Rogue Car app or on its website.', path: 'The two phones could not reach each other. Try the same Wi-Fi.', left: 'Your friend is gone.', version: 'You do not have the same version. Both of you: close the app, open it again and wait 20 seconds.' };
