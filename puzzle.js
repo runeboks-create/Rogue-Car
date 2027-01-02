@@ -1,8 +1,8 @@
 // Cars you have not built yet are puzzles. Every vehicle part is one piece, and they go in from the front of the car to the back.
 // how many pieces across and down
 const PUZZLE = { 8: [4, 2], 10: [5, 2], 12: [4, 3], 15: [5, 3], 18: [6, 3] };
-// the six cars that only come out of chests
-const BOXED = ['sports', 'medic', 'truck', 'tank', 'dozer', 'hover'];
+// the seven cars that only come out of chests
+const BOXED = ['scoop', 'sports', 'medic', 'truck', 'tank', 'dozer', 'hover'];
 // which piece every pixel belongs to. Each edge between two pieces gets a round knob that sticks out one way or the other
 const puzzleMap = (w, h, need) => {
   const [c, r] = PUZZLE[need], m = new Uint8Array(w * h), cw = w / c, rh = h / r, id = (x, y) => x * r + (r - 1 - y), R = Math.min(cw, rh) * .2, bit = (x, y, s) => rnd(x * 3 + 1, y * 5 + 2, s + need) > .5 ? 1 : -1;
