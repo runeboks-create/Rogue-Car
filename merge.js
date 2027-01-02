@@ -2,10 +2,10 @@
 const MERGE = { fly: .85, gap: .06, hold: .35, swell: .22, show: 2.7 };
 class Merge {
   constructor(still) {
-    this.still = still; const s = this.scene = new THREE.Scene(); s.background = new THREE.Color('#1a1630'); this.cam = new THREE.PerspectiveCamera(24, 1, 8, 260);
+    this.still = still; const s = this.scene = new THREE.Scene(); s.background = new THREE.Color('#000000'); this.cam = new THREE.PerspectiveCamera(24, 1, 8, 260);
     const l = new THREE.DirectionalLight('#fff', 3), b = new THREE.DirectionalLight('#9fb4ff', 1.1); l.position.set(-4, 7, 9); b.position.set(7, 3, -6); s.add(l, b, new THREE.HemisphereLight('#fff', '#5b4d86', 1.9));
-    // rays of light behind it
-    const P = []; for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2, c = a + PI / 14; P.push(0, 0, 0, Math.cos(a) * 60, Math.sin(a) * 60, 0, Math.cos(c) * 60, Math.sin(c) * 60, 0); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); this.rays = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide })); this.rays.position.z = -26; s.add(this.rays);
+    // the rays stay off: plain black behind it keeps the screen calm
+    const P = []; for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2, c = a + PI / 14; P.push(0, 0, 0, Math.cos(a) * 60, Math.sin(a) * 60, 0, Math.cos(c) * 60, Math.sin(c) * 60, 0); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); this.rays = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide })); this.rays.position.z = -26; this.rays.visible = false; s.add(this.rays);
     this.ring = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 28), new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, side: THREE.DoubleSide })); this.ring.position.z = -3; s.add(this.ring);
     this.mat = vmat(0); this.turn = new THREE.Group(); s.add(this.turn); this.bits = new THREE.InstancedMesh(new THREE.BoxGeometry(.3, .3, .3), new THREE.MeshBasicMaterial({ color: '#fff' }), 90); this.bits.frustumCulled = false; s.add(this.bits); this.bit = [];
   }
@@ -15,7 +15,7 @@ class Merge {
     this.id = id; this.t = 0; this.done = done; this.pop = false; this.end = 0; this.clicks = 0; this.bit = []; this.turn.clear(); this.col = RIDES[id].color; this.need = need; const len = this.len = pic.b[1] * S, tall = this.tall = pic.b[3] * S;
     this.parts = Array.from({ length: need }, (_, n) => { const g = puzzleSolid(pic, need, n, len), m = new THREE.Mesh(g, this.mat), a = n * 2.4 + 1; m.frustumCulled = false; this.turn.add(m); return { m, x: g.userData.at[0], y: g.userData.at[1], fx: Math.cos(a) * len * (.9 + (n % 3) * .2), fy: Math.sin(a) * len * 1.1, r: (n % 2 ? 1 : -1) * (2 + n % 3) }; });
     const h = new THREE.Group(); c.root.position.z -= (pic.b[0] - pic.b[1] / 2) * S; c.root.position.y -= c.root.position.y + pic.b[2] * S + tall / 2; h.add(c.root); h.rotation.y = -PI / 2; h.visible = false; this.turn.add(h); this.h = h; const G = new Map(); c.root.traverse(o => { for (const m of [o.material].flat()) if (m?.emissive) G.set(m, m.emissive.clone()); }); this.glow = G;
-    const q = new THREE.Color(this.col); this.rays.material.color.copy(q).multiplyScalar(.16).add(new THREE.Color('#2a2348')); this.scene.background.copy(q).multiplyScalar(.05).add(new THREE.Color('#171329')); this.fit = Math.min(need - 1, 99) * MERGE.gap + MERGE.fly;
+    const q = new THREE.Color(this.col); this.rays.material.color.copy(q).multiplyScalar(.16).add(new THREE.Color('#2a2348')); this.fit = Math.min(need - 1, 99) * MERGE.gap + MERGE.fly;
   }
   spray(n, v, cols) { for (let i = 0; i < n && this.bit.length < 90; i++) { const a = Math.random() * PI * 2, u = v * (.4 + Math.random() * .8); this.bit.push({ x: (Math.random() - .5) * this.len * .8, y: (Math.random() - .5) * this.tall * .8, z: 1, vx: Math.cos(a) * u, vy: Math.sin(a) * u + 4, vz: 4 + Math.random() * 7, r: Math.random() * 6, l: .6 + Math.random() * .7, c: cols[i % cols.length] }); } }
   // skip: a tap goes straight to the finished car, a second one closes it

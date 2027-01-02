@@ -29,7 +29,7 @@ const WORM = { hp: 520, spd: 0, dmg: 16, r: 2.5, xp: 1, cash: 0, dig: {}, worm: 
 Object.defineProperty(P, 'tough', { configurable: true, get() { if (this.duo && !this.duo.team) return Math.floor((this.done || 0) / 100); return this.idx + this.loop * WORLDS.length + (this.b?.endless ? Math.floor((this.done || 0) / 75) : this.goal?.kill ? Math.floor(Math.max(0, this.prog - 1) * .6) : 0); } });
 Object.assign(P, {
   enter() { this.eaten = null; this.leap = null; this.zip = 0; this.lift = { y: 0, p: 0, r: 0 }; if (this.p) this.p.wh = null; this.er = null; this.sky = 0; this.fallers = []; this.erN = 0; this.erT = 32; this.wormT = 11; this.wormGone = false; this.bossT = 50; this.saveT = 30; this.gone_ = []; was.enter.call(this); if (this.b.endless) { this.goal = { time: 1e9, endless: true }; this.done = 0; } },
-  back(k) { was.back.call(this, k); this.bossT = 20; this.wormGone = !!k.worm; },
+  back(k) { was.back.call(this, k); this.bossT = 20; this.wormGone = !!k.worm; this.tape = typeof k.tape === 'string' ? k.tape : ''; },
   step(dt, inp) { const t = this.time, cash = this.scrap; was.step.call(this, dt, inp); const d = this.time - t; if (this.b.endless && this.scrap > cash) this.scrap = cash + (this.scrap - cash) * .4; if (d > 0 && !this.over && !(this.p.drop > 0)) this.wilds(d); },
   // endless: the horde, a golden machine now and then, and a new boss some time after the last one fell
   events(dt) {

@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me(id) { return request.auth != null && request.auth.uid == id; }
+    // when a round started. Only the player can write it, nobody can read it
+    match /starts/{id} {
+      allow create, update: if me(id)
+        && request.resource.data.keys().hasOnly(['w', 'at'])
+        && request.resource.data.w in ['maple', 'desert', 'jungle', 'snow', 'lava', 'cave', 'fallen']
+        && request.resource.data.at == request.time;
+      allow delete: if me(id);
+    }
+    // the best time of every player in every world
+    match /boards/{w}/runs/{id} {
+      function d() { return request.resource.data; }
+      function began() { return get(/databases/$(db)/documents/starts/$(id)).data; }
+      allow get: if true;
+      allow list: if request.query.limit <= 1000;
+      allow delete: if me(id);
+      allow create, update: if me(id)
+        && d().keys().hasOnly(['n', 't', 'k', 'c', 'g', 'at']) && d().keys().hasAll(['n', 't', 'k', 'c', 'g', 'at'])
+        && d().n is string && d().n.matches('[A-Z][a-z]{2,8} [A-Z][a-z]{2,8} [1-9][0-9]?')
+        && d().t is int && d().t >= 10 && d().t <= 21600
+        && d().k is int && d().k >= 0 && d().k <= d().t * 60 + 200
+        && d().c is string && d().c.size() <= 12
+        && d().g is string && d().g.size() <= 48000
+        && d().at == request.time
+        && (resource == null || d().t > resource.data.t)
+        && began().w == w
+        && request.time >= began().at + duration.value(d().t - 5, 's');
+    }
+  }
+}
