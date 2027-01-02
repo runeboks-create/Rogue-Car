@@ -6,6 +6,7 @@ const ART = {
   fan:['aaa.....aaa','aaa.....aaa','aaaa...aaaa','...aa.aa...','....aaa....','.....a.....','....bbb....','....bbb....','...bbbbb...','...bbbbb...','...........'],
   bounce:['a.........a','.a.......aa','.aa.....aaa','..a....a.a.','..aa..aa...','...a..a....','...aaaa....','....aa.....','bbbbbbbbbbb','bbbbbbbbbbb','...........'],
   pierce:['.........aa','.......aaaa','......aaaa.','bb...aaaa..','bbbbaaaa...','.bbaaabb...','..aaa.bbb..','.aaa..bbbb.','aaa.....bb.','aa.........','...........'],
+  duo:['.aaa...bbb.','aaaaa.bbbbb','aaaaa.bbbbb','accca.bcccb','ccccc.ccccc','aaaaa.bbbbb','aaaaa.bbbbb','aaaaa.bbbbb','accca.bcccb','aaaaa.bbbbb','.aaa...bbb.'],
   skull:['..aaaaaaa..','.aaaaaaaaa.','aaaaaaaaaaa','aabbaaabbaa','aabbbabbbaa','aabbaaabbaa','.aaaabaaaa.','..aaaaaaa..','..a.a.a.a..','..aaaaaaa..','...........'],
   part:['....aaa....','....aba....','.aaaaaaaaa.','.aaaaaaaaa.','aaaaabaaaaa','abaabbbaaba','aaaaabaaaaa','.aaaaaaaaa.','.aaaaaaaaa.','....aba....','....aaa....'],
   bolts:['...aaaaa...','..aaaaaaa..','.aaabbbaaa.','.aabbbbbaa.','.aabbbbbaa.','.aabbbbbaa.','.aaabbbaaa.','..aaaaaaa..','...aaaaa...','...........','...........'],
