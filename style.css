@@ -155,3 +155,13 @@ button{border-width:6px;border-image-width:6px;min-height:44px;font-size:16px;pa
 .stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-height:700px){.pty .say{min-height:0;font-size:15px;margin-bottom:9px}.pair img{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){.wt i,.code i{animation:none}}
+
+/* boss fights: one line with the name and the clock, nothing under it */
+#hud.bossy #goals{display:none}#boss>p{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#bname{white-space:nowrap}#btime{font-size:.82em;color:var(--gold);white-space:nowrap}#btime:empty{display:none}#boss>p:has(#btime:empty){justify-content:center}
+@media(max-width:700px){#hud.bossy #boss{top:88px;width:min(440px,calc(100vw - 24px));font-size:21px}#hud.bossy #boss .bar{height:16px}}
+/* the guide */
+#tour{position:fixed;inset:0;z-index:40;overflow:hidden}#tour.full{background:#0c0b14c9}#tour .hole{position:absolute;box-shadow:0 0 0 4px var(--gold),0 0 0 8px var(--out),0 0 0 9999px #0c0b14c9;animation:holeb 1s steps(2) infinite}@keyframes holeb{50%{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--out),0 0 0 9999px #0c0b14c9}}
+#tour .say{position:absolute;left:50%;transform:translateX(-50%);width:min(400px,calc(100vw - 20px));padding:6px 10px 8px;animation:sayin .22s steps(4)}@keyframes sayin{from{opacity:0;margin-top:14px}}.who{display:flex;align-items:center;gap:10px}.who h2{margin:0;font-size:25px;line-height:1.05}#tour p{margin:6px 0 8px;font-size:18px;line-height:1.28}
+.dots{display:flex;gap:5px;margin-bottom:8px}.dots i{width:10px;height:10px;background:#45476a;box-shadow:0 0 0 2px var(--out)}.dots i.f{background:var(--gold)}#tour .foot{display:flex;gap:8px}#tour .foot button{flex:1;min-height:50px;font-size:19px}#tour .foot .next{flex:1.7}
+#coach{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);width:max-content;max-width:min(330px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;text-shadow:none;animation:sayin .22s steps(4)}#coach[hidden]{display:none}#coach p{margin:0;font-size:17px;line-height:1.2}#coach.ok p{color:#8dff9a}.sheeted #coach{visibility:hidden}#tourb{width:100%;margin:4px 0 8px}
+@media(prefers-reduced-motion:reduce){#tour .hole,#tour .say,#coach{animation:none}}

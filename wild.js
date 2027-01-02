@@ -146,7 +146,7 @@ Object.assign(P, {
     const a = (W[0].y + W[1].y) / 2, b = (W[2].y + W[3].y) / 2, y = (a + b) / 2, e = Math.exp(-dt * 12), P = Math.max(-.6, Math.min(.6, Math.atan((a - b) / (5.2 * g)))), Q = Math.max(-.5, Math.min(.5, Math.atan((W[0].y + W[2].y - W[1].y - W[3].y) / (6 * g)))); L.y = y; L.p = P + (L.p - P) * e; L.r = Q + (L.r - Q) * e;
     if (down) { // on the slope gravity pulls you back down it
       for (const o of l) { const s = Math.sin(o.r), c = Math.cos(o.r), dx = p.x - o.x, dz = p.z - o.z; if (y > .2 && Math.abs(dx * s + dz * c) < RAMP.L && Math.abs(dx * c - dz * s) < RAMP.W) { p.vx -= s * 5 * dt; p.vz -= c * 5 * dt; if (Math.random() < dt * 34) { const q = Math.random() < .5 ? 1.6 : -1.6; this.fx.p(p.x - S * 2.6 * g + C * q, W[2].y + .3, p.z - C * 2.6 * g - S * q, spread(3), 3 + Math.random() * 3, spread(3), .36, .5, pickOf(JUMPS[this.world.id].kick)); } } }
-      if (this.leap) { const J = this.leap; this.leap = null; if (J.t > .22) this.landed(hit, J.t); } return; }
+      if (this.leap) { const J = this.justLeapt = this.leap; this.leap = null; if (J.t > .22) this.landed(hit, J.t); } return; }
     // in the air: no grip, only momentum. The two ends slowly settle to the same fall
     for (const w of W) w.v = mean + (w.v - mean) * Math.exp(-dt * 4.5) - 21 * dt * (1 - Math.exp(-dt * 4.5)); const J = this.leap ||= { t: 0, y }; if (!J.t) { this.say('hop'); snd.dash(); if (y > 1.2) { this.zip = 2.6; p.vx *= 1.4; p.vz *= 1.4; this.fx.burst(p.x - S * 2.8 * g, y + .8, p.z - C * 2.8 * g, 12, 9, .5, 'fire', .5); } } J.t += dt; J.y = y; if (y > 1.6) p.inv = Math.max(p.inv, .12);
   },
